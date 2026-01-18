@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark AI Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171a21;
+      --accent: #4f8cff;
+      --text: #e6e6eb;
+      --muted: #9aa0aa;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, Arial; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .app { width: 100%; max-width: 420px; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); overflow: hidden; }
+    header { padding: 16px; text-align: center; border-bottom: 1px solid #232633; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .tabs { display: flex; }
+    .tabs button { flex: 1; padding: 12px; background: transparent; border: none; color: var(--muted); cursor: pointer; }
+    .tabs button.active { color: var(--text); border-bottom: 2px solid var(--accent); }
+    .view { display: none; padding: 16px; }
+    .view.active { display: block; }
+    input, textarea, button.primary {
+      width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #2a2e3f; background: #0c0e14; color: var(--text);
+    }
+    button.primary { background: var(--accent); border: none; cursor: pointer; }
+    .calc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .calc input { grid-column: span 4; font-size: 22px; text-align: right; }
+    .calc button { padding: 14px; border-radius: 12px; border: none; background: #22263a; color: var(--text); font-size: 16px; cursor: pointer; }
+    .calc button.op { background: #2f3561; }
+    .calc button.eq { background: var(--accent); }
+    .ai-box { background: #0c0e14; border: 1px solid #2a2e3f; border-radius: 12px; padding: 12px; }
+    .ai-box p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer { text-align: center; padding: 10px; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>AI Calculator</h1>
+      <p>Dark • Modern • Free</p>
+    </header><div class="tabs">
+  <button class="active" onclick="show('auth')">Login</button>
+  <button onclick="show('calc')">Calculator</button>
+  <button onclick="show('ai')">AI</button>
+</div>
+
+<div id="auth" class="view active">
+  <input id="email" placeholder="Email" />
+  <input id="password" type="password" placeholder="Password" />
+  <button class="primary" onclick="signup()">Signup</button>
+  <button class="primary" onclick="login()">Login</button>
+  <p id="authMsg" class="muted"></p>
+</div>
+
+<div id="calc" class="view">
+  <div class="calc">
+    <input id="display" disabled />
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="op" onclick="press('/')">÷</button>
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="op" onclick="press('*')">×</button>
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="op" onclick="press('-')">−</button>
+    <button onclick="press('0')">0</button>
+    <button onclick="press('.')">.</button>
+    <button onclick="clearD()">C</button>
+    <button class="op" onclick="press('+')">+</button>
+    <button class="eq" style="grid-column: span 4" onclick="calc()">=</button>
+  </div>
+</div>
+
+<div id="ai" class="view">
+  <div class="ai-box">
+    <p>AI Math Helper (offline demo)</p>
+    <textarea id="aiInput" rows="3" placeholder="Ask like: What is 25% of 400? or Square root of 144"></textarea>
+    <button class="primary" onclick="aiSolve()">Solve</button>
+    <p id="aiOut"></p>
+  </div>
+</div>
+
+<footer>Made by You • Hosted Free</footer>
+
+  </div>  <script>
+    const views = ['auth','calc','ai'];
+    function show(v){
+      views.forEach(id=>document.getElementById(id).classList.remove('active'));
+      document.getElementById(v).classList.add('active');
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+    function signup(){
+      localStorage.setItem(email.value, password.value);
+      authMsg.textContent = 'Signup successful. Now login.';
+    }
+    function login(){
+      if(localStorage.getItem(email.value) === password.value){ authMsg.textContent='Login successful'; show('calc'); }
+      else authMsg.textContent='Invalid credentials';
+    }
+    let d='';
+    function press(v){ d+=v; display.value=d; }
+    function clearD(){ d=''; display.value=''; }
+    function calc(){ try{ d=eval(d).toString(); display.value=d;}catch{ display.value='Error'; d=''; } }
+    function aiSolve(){
+      const q = aiInput.value.toLowerCase();
+      let out = 'I cannot understand.';
+      if(q.includes('%')){
+        const m = q.match(/(\d+)%.*(\d+)/);
+        if(m) out = (m[1]/100*m[2]).toString();
+      } else if(q.includes('square root')){
+        const n = q.match(/(\d+)/); if(n) out = Math.sqrt(n[1]).toString();
+      }
+      aiOut.textContent = 'Answer: ' + out;
+    }
+  </script></body>
+</html>
